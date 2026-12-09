@@ -1,0 +1,26 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — Interior Lab{% endblock %}
+
+{% block content %}
+<section class="form-section">
+    <h1>Создание аккаунта</h1>
+    <p>Заполните форму, чтобы отправить заявку на дизайн интерьера.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button class="button" type="submit">
+            Зарегистрироваться
+        </button>
+    </form>
+
+    <p>
+        Уже есть аккаунт?
+        <a href="{% url 'login' %}">Войти</a>
+    </p>
+</section>
+{% endblock %}
