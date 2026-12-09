@@ -2,6 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
 :root {
+    --white: #FFFFFF;
     --pink: #E27396;
     --pink-dark: #C6537A;
     --pink-light: #EB9AB2;
@@ -24,7 +25,7 @@ body {
     line-height: 1.6;
 }
 
-.header {
+.site-header {
     min-height: 85px;
     padding: 18px 8%;
     display: flex;
@@ -34,7 +35,7 @@ body {
     box-shadow: 0 4px 18px rgba(226, 115, 150, 0.18);
 }
 
-.logo {
+.brand {
     font-family: 'Playfair Display', serif;
     font-size: 30px;
     font-weight: 700;
@@ -214,7 +215,7 @@ footer p {
 }
 
 @media (max-width: 768px) {
-    .header {
+    .site-header {
         flex-direction: column;
         gap: 18px;
         padding: 20px;
@@ -246,7 +247,7 @@ footer p {
 }
 
 @media (max-width: 400px) {
-    .logo {
+    .brand {
         font-size: 25px;
     }
 
@@ -262,3 +263,14 @@ footer p {
         font-size: 34px;
     }
 }
+
+/* Изображения не выходят за границы карточек */
+img { max-width: 100%; height: auto; }
+
+/* Форма выхода в меню */
+.inline-form { margin: 0; padding: 0; background: none; box-shadow: none; width: auto; }
+
+/* Ошибки и выделение полей с ошибками */
+.errorlist, .error, .message.error { color: #B00020; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid #B00020; }
+input[type="checkbox"][aria-invalid="true"] { outline: 2px solid #B00020; }

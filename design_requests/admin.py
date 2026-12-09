@@ -21,6 +21,8 @@ class DesignRequestAdmin(admin.ModelAdmin):
         'created_at'
     )
 
+    readonly_fields = ('status',)
+
     list_filter = (
         'status',
         'category',
