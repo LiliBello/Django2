@@ -1,9 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-
-from .models import DesignRequest
-from .forms import DesignRequestForm
+from django.contrib.auth.decorators import user_passes_test
+def is_admin(user): return user.is_authenticated and user.is_staff
+from .models import DesignRequest, Category
+from .forms import DesignRequestForm, CategoryForm
 
 
 def home(request):
@@ -123,3 +124,95 @@ def delete_request(request, pk):
         return redirect('my_requests')
 
     return redirect('my_requests')
+
+@user_passes_test(is_admin, login_url='login')
+def manage_categories(request):
+
+    if request.method == 'POST':
+
+        form = CategoryForm(request.POST)
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                'Категория добавлена.'
+            )
+
+            return redirect('categories')
+
+    else:
+        form = CategoryForm()
+
+    categories = Category.objects.all()
+
+    return render(
+        request,
+        'design_requests/categories.html',
+        {
+            'form': form,
+            'categories': categories
+        }
+    )
+
+
+@user_passes_test(is_admin, login_url='login')
+def delete_category(request, pk):
+
+    category = get_object_or_404(
+        Category,
+        pk=pk
+    )
+
+    if request.method == 'POST':
+
+        category.delete()
+
+        messages.success(
+            request,
+            'Категория и связанные с ней заявки удалены.'
+        )
+
+    return redirect('categories')
+
+@user_passes_test(is_admin, login_url='login')
+def admin_requests(request):
+    items = (
+        DesignRequest.objects
+        .select_related('category', 'user')
+        .order_by('-created_at')
+    )
+
+    return render(
+        request,
+        'design_requests/admin_requests.html',
+        {'requests': items}
+    )
+
+@user_passes_test(is_admin, login_url='login')
+def change_status(request, pk):
+    item = get_object_or_404(DesignRequest, pk=pk)
+
+    if request.method == 'POST':
+        new_status = request.POST.get('status')
+
+        valid_statuses = dict(DesignRequest.STATUS_CHOICES)
+
+        if new_status in valid_statuses:
+            item.status = new_status
+            item.admin_comment = request.POST.get(
+                'admin_comment', ''
+            )
+
+            if 'design_image' in request.FILES:
+                item.design_image = request.FILES['design_image']
+
+            item.save()
+
+            messages.success(request, 'Заявка обновлена.')
+        else:
+            messages.error(request, 'Недопустимый статус.')
+
+    return redirect('admin_requests')

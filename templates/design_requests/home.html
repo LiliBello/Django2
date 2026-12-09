@@ -1,44 +1,61 @@
 ﻿{% extends 'base.html' %}
 
-{% block title %}
-Главная — Interior Lab
-{% endblock %}
+{% block title %}Главная — Interior Lab{% endblock %}
 
 {% block content %}
 
 <section class="hero">
-    <p class="eyebrow">Дизайн жилых пространств</p>
-
-    <h1>
-        Создаём интерьеры,
-        в которых хочется жить
-    </h1>
-
-    <p>
-        Загрузите план помещения и отправьте
-        заявку нашей дизайн-студии.
-    </p>
+    <h1>Создаём интерьеры, в которых хочется жить</h1>
 
     {% if user.is_authenticated %}
-        <a class="button"
-           href="{% url 'create_request' %}">
+        <a class="button" href="{% url 'create_request' %}">
             Создать заявку
         </a>
     {% else %}
-        <a class="button"
-           href="{% url 'register' %}">
-            Начать работу
+        <a class="button" href="{% url 'register' %}">
+            Зарегистрироваться
         </a>
     {% endif %}
 </section>
 
+<section class="stats">
+    <h2>
+        Заявки приняты в работу: {{ accepted_count }}
+    </h2>
+</section>
+
 <section>
-    <h2>О студии</h2>
-    <p>
-        Interior Lab помогает превратить идеи
-        и планы помещений в продуманные
-        интерьерные решения.
-    </p>
+    <h2>Выполненные проекты</h2>
+
+    <div class="cards">
+
+        {% for item in completed %}
+
+            <article class="card">
+                <h3>{{ item.title }}</h3>
+
+                <p>
+                    {{ item.created_at|date:'d.m.Y H:i' }}
+                </p>
+
+                <p>{{ item.category.name }}</p>
+
+                {% if item.design_image %}
+                    <img src="{{ item.design_image.url }}"
+                         alt="Готовый дизайн">
+                {% elif item.image %}
+                    <img src="{{ item.image.url }}"
+                         alt="Фото помещения">
+                {% endif %}
+            </article>
+
+        {% empty %}
+
+            <p>Выполненных проектов пока нет.</p>
+
+        {% endfor %}
+
+    </div>
 </section>
 
 {% endblock %}

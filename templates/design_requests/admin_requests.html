@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Управление заявками</h1>
+
+<p>
+    <a class="button" href="{% url 'categories' %}">
+        Управление категориями
+    </a>
+</p>
+
+{% for item in requests %}
+
+    <article class="card">
+
+        <h2>{{ item.title }}</h2>
+
+        <p>
+            Автор: {{ item.user.username }}
+            ({{ item.user.full_name }})
+        </p>
+
+        <p>{{ item.description }}</p>
+
+        <p>Категория: {{ item.category.name }}</p>
+
+        <p>Статус: {{ item.get_status_display }}</p>
+
+        <img src="{{ item.image.url }}"
+             alt="Фото помещения">
+
+        {% if item.status == 'new' %}
+
+            <form method="post"
+                  action="{% url 'change_status' item.pk %}"
+                  enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <label>Действие</label>
+
+                <select name="status">
+
+                    <option value="accepted">
+                        Принято в работу
+                    </option>
+
+                    <option value="completed">
+                        Выполнено
+                    </option>
+
+                </select>
+
+                <label>
+                    Комментарий (обязателен для принятия)
+                </label>
+
+                <textarea name="admin_comment"></textarea>
+
+                <label>
+                    Изображение готового дизайна
+                    (обязательно для выполнения)
+                </label>
+
+                <input type="file"
+                       name="design_image"
+                       accept=".jpg,.jpeg,.png,.bmp">
+
+                <button type="submit">
+                    Сохранить статус
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </article>
+
+{% empty %}
+
+    <p>Заявок нет.</p>
+
+{% endfor %}
+
+{% endblock %}

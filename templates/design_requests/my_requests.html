@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Мои заявки</h1>
+
+<form method="get" class="filter">
+
+    <label for="status">Фильтр по статусу</label>
+
+    <select id="status" name="status">
+
+        <option value="">Все заявки</option>
+
+        <option value="new"
+            {% if selected_status == 'new' %}selected{% endif %}>
+            Новая
+        </option>
+
+        <option value="accepted"
+            {% if selected_status == 'accepted' %}selected{% endif %}>
+            Принято в работу
+        </option>
+
+        <option value="completed"
+            {% if selected_status == 'completed' %}selected{% endif %}>
+            Выполнено
+        </option>
+
+    </select>
+
+    <button>Показать</button>
+
+</form>
+
+{% for item in requests %}
+
+    <article class="card">
+
+        <h2>{{ item.title }}</h2>
+
+        <p>
+            <b>Дата:</b>
+            {{ item.created_at|date:'d.m.Y H:i' }}
+        </p>
+
+        <p>
+            <b>Описание:</b>
+            {{ item.description }}
+        </p>
+
+        <p>
+            <b>Категория:</b>
+            {{ item.category.name }}
+        </p>
+
+        <p>
+            <b>Статус:</b>
+            {{ item.get_status_display }}
+        </p>
+
+        {% if item.image %}
+            <img src="{{ item.image.url }}"
+                 alt="Фото помещения">
+        {% endif %}
+
+        {% if item.admin_comment %}
+            <p>
+                <b>Комментарий:</b>
+                {{ item.admin_comment }}
+            </p>
+        {% endif %}
+
+        {% if item.design_image %}
+            <p>Готовый дизайн:</p>
+
+            <img src="{{ item.design_image.url }}"
+                 alt="Готовый дизайн">
+        {% endif %}
+
+        {% if item.status == 'new' %}
+
+            <form method="post"
+                  action="{% url 'delete_request' item.pk %}"
+                  onsubmit="return confirm('Вы действительно хотите удалить заявку?');">
+
+                {% csrf_token %}
+
+                <button class="danger">
+                    Удалить
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </article>
+
+{% empty %}
+
+    <p>Заявок пока нет.</p>
+
+{% endfor %}
+
+{% endblock %}

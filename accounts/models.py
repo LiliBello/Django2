@@ -9,6 +9,8 @@ class User(AbstractUser):
     )
     email = models.EmailField(
         unique=True,
+        blank=True,
+        null=True,
         verbose_name='Email'
     )
 
